@@ -5,6 +5,7 @@ uniform float u_brightness;
 uniform vec2 u_resolution;
 uniform float u_time;
 uniform float speed;
+uniform float uspace;
 uniform float offset;
 uniform float amp;
 uniform float red;
@@ -22,10 +23,12 @@ uniform float u_yJitterSeed;
 uniform float lightx;
 uniform float lighty;
 uniform float lightz;
+uniform float u_height;
 #define MAX_STEPS 70
 #define MAX_DIST 100.
 #define SURF_DIST .15
 uniform float u_modifier;
+uniform float u_camY;
 vec3 mod289(vec3 x)
 {
   return x - floor(x * (1.0 / 289.0)) * 289.0;
@@ -189,8 +192,8 @@ float sdCutHollowSphere( vec3 p, float r, float h, float t )
 
 float sdMushroom(vec3 p, float r, float h, float tilt, float bend) {
     
-    float capY = 0.99;
-    float capHeight = 0.45; // smaller = flatter
+    float capY = .9;
+    float capHeight = .4; // smaller = flatter
 
     // Bend sideways as height increases, anchored at y = -1.
     vec3 bent = p;
@@ -205,8 +208,8 @@ float sdMushroom(vec3 p, float r, float h, float tilt, float bend) {
     q.y = -q.y;
     q.y /= capHeight;
 
-    float cap = sdCutHollowSphere(q, r, h, 0.18) * capHeight;
-    return smin(stem, cap, 0.25);
+    float cap = sdCutHollowSphere(vec3(q.x, q.y + capHeight, q.z), r, h, 0.18) * capHeight;
+    return smin(stem, cap, 0.55);
 }
 
 // float sdTorus( vec3 p, vec2 t )
@@ -223,7 +226,7 @@ float sdMushroom(vec3 p, float r, float h, float tilt, float bend) {
 
 
 float GetDist(vec3 p) {
-    float spacing = 5.0;
+    float spacing = uspace;
     vec2 cell = floor(p.xz / spacing + 0.5);
    float floorHeight = -.41 * cnoise(vec3(p.xz * 0.73, u_time * 0.01));
     float d = (p.y + 1.0 - floorHeight) * 4.7;
@@ -234,7 +237,7 @@ float GetDist(vec3 p) {
             vec2 id = cell + vec2(float(x), float(z));
             float seed = dot(id, vec2(127.1, 311.7));
 
-            float mushroomSize = mix(0.0005, 2.7, rand1(seed));
+            float mushroomSize = mix(0.0005, u_height, rand1(seed));
             float bend = mix(-0.15, 0.15, rand1(seed + 10.0));
             float tilt = mix(-0.3, 0.06, rand1(seed + 29.0));
             float yaw = 6.2831853 * rand1(seed + 27.0);
@@ -333,7 +336,7 @@ void main()
     vec3 blobCol = vec3(red, green, blue);
     vec3 bgCol = vec3(red*0.2, green*0.2, blue*0.2); // pick any background color here
 
-    vec3 rayO = vec3(1.8, 4.6, u_time * 0.5);
+    vec3 rayO = vec3(1.8,u_camY , u_time * speed);
     vec3 rayD = normalize(vec3(uv.x,uv.y,1.));
 
     float d = rayMarch(rayO,rayD);

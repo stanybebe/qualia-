@@ -13,6 +13,10 @@ var wobi;
 var objswitch = 0;
 var tex3;
 var red;
+var cSpeed = 3.2, cSpace = 8.0, cCamY = 1.8, cHeight = 1.0;
+var ucamY;
+var uspace;
+var uheight;
 var green;
 var blue;
 let lightPulse = 0.0;
@@ -87,7 +91,7 @@ function draw() {
   // Bypass MIDI - set default values for testing
 
 
-  // var mapccR = map(ccE, 0, 127, 0, 1);
+  var mapccBrightness = map(ccA, 0, 1, .2, 6);
   // var mapccG = map(ccF, 0, 127, 0, 1);
   // var mapccB = map(ccG, 0, 127, 0, 1);
   // smooth toward targets
@@ -100,14 +104,20 @@ function draw() {
   bulgeAmt = lerp(bulgeAmt, .4, 0.12);
   bulgeMap = map(bulgeAmt, 0, 1, 0.015, .8, true);
   ringTarget = lerp(ringTarget, 0.6, 0.08);
-   // faster return to base
+  // faster return to base
   yJitterTarget = lerp(yJitterTarget, 0.0, 0.15);
-
+cSpeed  = lerp(cSpeed,  speed,             0.02);
+cSpace  = lerp(cSpace,  uspace ?? cSpace,  0.02);
+cCamY   = lerp(cCamY,   ucamY  ?? cCamY,   0.02);
+cHeight = lerp(cHeight, uheight ?? cHeight, 0.02);
   // send to shader
 
   myShader.setUniform("u_modifier", modifier);
   // myShader.setUniform("u_brightness", mapccBrightness);
-  myShader.setUniform("u_brightness", 3.);
+  myShader.setUniform("u_brightness", mapccBrightness);
+myShader.setUniform("uspace", cSpace);
+myShader.setUniform("u_camY", cCamY);
+myShader.setUniform("u_height", cHeight);
   myShader.setUniform("u_lightPulse", lightPulse);
   myShader.setUniform("u_ringRadius", ringRadius);
   myShader.setUniform("u_yJitterAmt", yJitterAmt);
@@ -119,6 +129,7 @@ function draw() {
   myShader.setUniform("amp", amp);
   myShader.setUniform("offset", 1.0);
   myShader.setUniform("red", red);
+
   myShader.setUniform("green", green);
   myShader.setUniform("blue", blue);
   myShader.setUniform("u_ringCount", count);
@@ -144,7 +155,7 @@ function draw() {
   blurBuffer.noStroke();
   blurBuffer.rect(-width / 2, -height / 2, width, height);
 
-image(blurBuffer, -width / 2, -height / 2, width, height);
+  image(blurBuffer, -width / 2, -height / 2, width, height);
 
   push();
   var blurOpacity = map(ccF, 0, 1, 0, 255, true);
@@ -168,8 +179,8 @@ image(blurBuffer, -width / 2, -height / 2, width, height);
   for (let i = 0; i < molds.length; i++) {
     molds[i].stop = key === "s";
     molds[i].update();
-    molds[i].display(10*lightPulse);
-    
+    molds[i].display(10 * lightPulse);
+
   }
 
   image(moldBuffer, -width / 2, -height / 2, width, height);
@@ -254,14 +265,14 @@ function onWebMidiEnabled() {
 
 
 
-      if (n.note.number === 59) {
+      if (n.note.number == 58) {
         // moldBuffer.clear(); // remove this line to keep old trails
 
-      molds = [];
+        molds = [];
 
         const spawnRadius = 100 * n.note.attack;
         for (let i = 0; i < num; i++) {
-       
+
 
           const angle = i * 360 / num;
           const x = moldBuffer.width / 2 + spawnRadius * cos(angle);
@@ -293,122 +304,175 @@ function gfxStates(note, attack) {
       ringTarget = map(1, 0, 1, 0.05, .3, true);  // high vel = tight, low = spread
       yJitterTarget = map(1, 0, 1, 0.0001, 0.1, true);
       yJitterSeed = random(1000.0); // new random layout each hit
+      red = .129;
+      green = .1324;
+      blue = .12;
+      speed = .190;
+      uspace = 18.0;
+      lightx = 0.0;
+      lighty = 10.;
+      lightz = .0;
+      modifier = 0.0;
+      uheight = .3;
+      ucamY = 1.8;
+
+      break;
+
+
+
+    case 61:
+      bulgeAmt = attack
+      lightTarget = attack;
+      ringTarget = map(1, 0, 1, 0.05, .3, true);  // high vel = tight, low = spread
+      yJitterTarget = map(1, 0, 1, 0.0001, 0.1, true);
+      yJitterSeed = random(1000.0); // new random layout each hit
+      red = .229;
+      green = .0324;
+      blue = .412;
+      speed = .290;
+      uspace = 10.0;
+      lightx = 0.0;
+      lighty = 5.;
+      lightz = .0;
+      modifier = 0.0;
+      uheight = .63;
+      ucamY = 1.8;
+
+      break;
+
+    case 62:
+      bulgeAmt = attack/2
+      lightTarget = attack;
+      ringTarget = map(1, 0, 1, 0.05, .3, true);  // high vel = tight, low = spread
+      yJitterTarget = map(1, 0, 1, 0.0001, 0.1, true);
+      yJitterSeed = random(1000.0); // new random layout each hit
       red = .029;
+      green = .324;
+      blue = .412;
+      speed = .290;
+      uspace = 6.0;
+      lightx = 0.0;
+      lighty = 1.;
+      lightz = .0;
+      modifier = 0.0;
+      uheight = 1.63;
+      ucamY = 1.8;
+
+      break;
+
+    case 63:
+      bulgeAmt = attack/2
+      lightTarget = attack;
+      ringTarget = map(1, 0, 1, 0.05, .3, true);  // high vel = tight, low = spread
+      yJitterTarget = map(1, 0, 1, 0.0001, 0.1, true);
+      yJitterSeed = random(1000.0); // new random layout each hit
+      red = .629;
       green = .124;
       blue = .082;
       count = 3;
       size = .91;
-      speed = 3.20;
+      speed = 1.90;
+      uspace = 5.0;
       lightx = 0.0;
-      lighty = 10.0;
+      lighty = 10.;
       lightz = .0;
       modifier = 0.0;
+      uheight = 1.9;
+      ucamY = .6;
 
       break;
-    //       //purple
-    //     case 61:
-    //       lightTarget = max(lightTarget, 0.2);
-    //       ringTarget = map(1, 0, 1, 0.15, .9, true);  // high vel = tight, low = spread
-    //       yJitterTarget = map(1, 0, 1, 0.01, 0.02, true);
-    //       yJitterSeed = random(10000.0); // new random layout each hit
-    //       red = .4;
-    //       green = .0;
-    //       blue = .9;
-    //       count = 4;
-    //       size = 2.9;
-    //       speed = .5;
 
-    //       lightx = 0.0;
-    //       lighty = -10.0;
-    //       lightz = -10.0;
-    //       modifier = 0.0;
-    //       break;
+    case 64:
+      bulgeAmt = attack
+      lightTarget = attack;
+      ringTarget = map(1, 0, 1, 0.05, .3, true);  // high vel = tight, low = spread
+      yJitterTarget = map(1, 0, 1, 0.0001, 0.1, true);
+      yJitterSeed = random(1000.0); // new random layout each hit
+      red = .29;
+      green = .4;
+      blue = .82;
+      count = 3;
+      size = 1.91;
+      speed = 4.90;
+      uspace = 4.0;
+      lightx = 0.0;
+      lighty = 10.;
+      lightz = .0;
+      modifier = 0.0;
+      uheight = 3.9;
+      ucamY = .10;
 
-    //       //blue
-    //     case 62:
-    //       lightTarget = max(lightTarget, 0.4 + 1.2);
-    //       ringTarget = map(1, 0, 1, 0.15, 1.4, true);  // high vel = tight, low = spread
-    //       yJitterTarget = map(1, 0, 1, 0.00001, 0.002, true);
-    //       yJitterSeed = random(10000.0);
-    //       red = .0;
-    //       green = .3;
-    //       blue = .9;
-    //       count = 7;
-    //       size = .7;
-    //       speed = .8;
-    //       lightx = 0.0;
-    //       lighty = 10.0;
-    //       lightz = 10.0;
-    //       modifier = 0.0;
-    //       break;
+      break;
 
-    //     case 63:
-    //       lightTarget = max(lightTarget, 3.4);
-    //       ringTarget = map(1, 0, 1, 0.15, .94, true);  // high vel = tight, low = spread
-    //       yJitterTarget = map(1, 0, 1, 0.01, 0.007, true);
-    //       yJitterSeed = random(10000.0);
-    //       red = .7;
-    //       green = .3;
-    //       blue = .0;
-    //       count = 12;
-    //       size = .2;
-    //       speed = 2.8;
-    //       lightx = 0.0;
-    //       lighty = 10.0;
-    //       lightz = -10.0;
-    //       modifier = 0.0;
-    //       break;
-    // //pink
-    //     case 64:
-    //       lightTarget = max(lightTarget, 0.4 + 1.8);
-    //       ringTarget = map(1, 0, 1, 0.15, 1.4, true);  // high vel = tight, low = spread
-    //       yJitterTarget = map(1, 0, 1, 0.000001, 0.0002, true);
-    //       yJitterSeed = random(10000.0);
-    //       red = .9;
-    //       green = .0;
-    //       blue = .5;
-    //       count = 5;
-    //       size = 4.2;
-    //       speed = .008;
-    //       lightx = 0.0;
-    //       lighty = 10.0;
-    //       lightz = .0;
-    //       modifier = 0.0;
-    //       break;
-    // //gray
-    //     case 65:
-    //       lightTarget = max(lightTarget, 0.4 + 1.8);
-    //       ringTarget = map(1, 0, 1, 0.05, .4, true);  // high vel = tight, low = spread
-    //       yJitterTarget = map(1, 0, 1, 0.00001, 3.2, true);
-    //       yJitterSeed = random(10000.0);
-    //       red = .0;
-    //       green = .9;
-    //       blue = .2;
-    //       count = 13;
-    //       size = .002;
-    //       speed = .8;
-    //       lightx = 0.0;
-    //       lighty = -10.0;
-    //       lightz = -10.0;
-    //       modifier = 2.0;
-    //       break;
+    case 65:
+      bulgeAmt = attack
+      lightTarget = attack;
+      ringTarget = map(1, 0, 1, 0.05, .3, true);  // high vel = tight, low = spread
+      yJitterTarget = map(1, 0, 1, 0.0001, 0.1, true);
+      yJitterSeed = random(1000.0); // new random layout each hit
+      red = .029;
+      green = .024;
+      blue = .92;
+      count = 3;
+      size = 13.91;
+      speed = .90;
+      uspace = 12.0;
+      lightx = 0.0;
+      lighty = 10.;
+      lightz = .0;
+      modifier = 0.0;
+      uheight = 6.9;
+      ucamY = .06;
 
-    //       case 66:
-    //       lightTarget = max(lightTarget, 0.4 + 1.8);
-    //       ringTarget = map(1, 0, 1, 0.05, .4, true);  // high vel = tight, low = spread
-    //       yJitterTarget = map(1, 0, 1, 0.1, .2, true);
-    //       yJitterSeed = random(100.0);
-    //       red = .3;
-    //       green = .3;
-    //       blue = .3;
-    //       count = 7;
-    //       size = 2.2;
-    //       speed = 3.8;
-    //       lightx = 0.0;
-    //       lighty = -10.0;
-    //       lightz = 10.0;
-    //       modifier = 1.0;
-    //       break;
+      break;
+
+    case 66:
+      bulgeAmt = attack
+      lightTarget = attack;
+      ringTarget = map(1, 0, 1, 0.05, .3, true);  // high vel = tight, low = spread
+      yJitterTarget = map(1, 0, 1, 0.0001, 0.1, true);
+      yJitterSeed = random(1000.0); // new random layout each hit
+      red = .3029;
+      green = .3024;
+      blue = .302;
+      count = 3;
+      size = 13.91;
+      speed = 10.90;
+      uspace = 8.0;
+      lightx = 0.0;
+      lighty = 10.;
+      lightz = .0;
+      modifier = 0.0;
+      uheight = 2.9;
+      ucamY = 6.;
+
+      break;
+
+    case 67:
+      bulgeAmt = attack/2
+      lightTarget = attack*2;
+      ringTarget = map(1, 0, 1, 0.05, .3, true);  // high vel = tight, low = spread
+      yJitterTarget = map(1, 0, 1, 0.0001, 0.1, true);
+      yJitterSeed = random(1000.0); // new random layout each hit
+      red = .09;
+      green = .104;
+      blue = .1082;
+      count = 3;
+      size = 8.91;
+      speed = .90;
+      uspace = 5.0;
+      lightx = 0.0;
+      lighty = 10.;
+      lightz = .0;
+      modifier = 0.0;
+      uheight = 2.9;
+      ucamY = 8.86;
+
+      break;
+
+ 
+
+
   }
 }
 
